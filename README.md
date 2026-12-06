@@ -1,9 +1,9 @@
 # CRM Empresarial
 
-Sistema de gestión interna (empleados, calendario, inventario, reservas, chat) para una
-pyme chilena, construido como microservicios con FastAPI + PostgreSQL + Docker, detrás de
-un gateway Nginx. En producción corre virtualizado sobre Proxmox con un diseño de
-redundancia — no solo un `docker compose up` en un laptop.
+Proyecto de sistema de gestión interna (empleados, calendario, inventario, reservas, chat),
+listo para implementarse. Está construido como microservicios con FastAPI + PostgreSQL +
+Docker, detrás de un gateway Nginx. Su despliegue sobre Proxmox, con un diseño de
+redundancia, se validó en un entorno de simulación (virtualización anidada).
 
 Desarrollado por **César Manríquez Figueroa** ([arkno1820@gmail.com](mailto:arkno1820@gmail.com)).
 
@@ -34,18 +34,18 @@ Desarrollado por **César Manríquez Figueroa** ([arkno1820@gmail.com](mailto:ar
 | **Gateway**  | 8080 / **8443 (HTTPS)** | —             | —                |
 | **Frontend** | 3000 / **3443 (HTTPS)** | —             | —                |
 
-## Despliegue en producción: Proxmox, no solo Docker Compose
+## Despliegue propuesto: Proxmox, validado en simulación
 
-El CRM real de la empresa no vive en un contenedor suelto — corre virtualizado sobre
-Proxmox, con un diseño pensado para tolerar fallas de software sin caerse entero:
+El diseño virtualiza el CRM sobre Proxmox para tolerar fallas de software sin caerse
+entero. La instalación en servidores físicos es la fase siguiente.
 
 ![Arquitectura de virtualización](arquitectura_crm_proxmox.svg)
 
 - **`crm-edge`** (borde, expuesto a la LAN) + **`crm-edge-b`**: par redundante con
   Keepalived/VRRP — una IP virtual salta automáticamente al nodo sano.
 - **`crm-core`** (núcleo, aislado en una red interna sin salida a Internet) +
-  **`crm-core-b`**: réplica de Postgres cada 15 minutos, con promoción manual
-  documentada ante falla.
+  **`crm-core-b`**: PostgreSQL en alta disponibilidad con Patroni, etcd y HAProxy
+  (replicación sincrónica).
 
 Guías paso a paso: [`infra/proxmox-terraform/`](infra/proxmox-terraform) (Terraform, crea
 las 4 VMs y la red) e [`infra/ansible/`](infra/ansible) (configura Nginx, Docker, Keepalived
